@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demographic Data Vault</title>
+    <style>
+        :root {
+            --bg-void: #07090f;
+            --surface-1: #111522;
+            --surface-2: #1a1f33;
+            --accent-cyan: #00f0ff;
+            --accent-purple: #8a2be2;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --danger: #ff003c;
+            --glass: rgba(17, 21, 34, 0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(138, 43, 226, 0.05), transparent 25%);
+        }
+
+        .vault-container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(255,255,255,0.05);
+            display: grid;
+            grid-template-columns: 350px 1fr;
+        }
+
+        .control-panel {
+            background: var(--surface-1);
+            padding: 2.5rem;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .input-group input {
+            background: var(--surface-2);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        .btn-action {
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+        }
+
+        .data-panel {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: var(--surface-2);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .metric-card span:first-child {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .metric-card span:last-child {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .registry-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .registry-list::-webkit-scrollbar { width: 6px; }
+        .registry-list::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 10px; }
+
+        .person-card {
+            background: rgba(26, 31, 51, 0.5);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .person-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .person-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .person-gen {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .person-age {
+            font-family: monospace;
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 850px) {
+            .vault-container { grid-template-columns: 1fr; }
+            .control-panel { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="vault-container">
+        <div class="control-panel">
+            <div class="header">
+                <h1>Demographic Vault</h1>
+                <p>Node Manajemen Memori Entitas</p>
+            </div>
+
+            <div class="input-group">
+                <label>Nama Entitas</label>
+                <input type="text" id="input-name" placeholder="Cth: Linus Torvalds" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label>Siklus Hidup (Umur)</label>
+                <input type="number" id="input-age" placeholder="Cth: 45" autocomplete="off">
+            </div>
+
+            <button class="btn-action" id="btn-inject">Inject ke dalam Map</button>
+            <div id="status-msg" style="font-size: 0.8rem; text-align: center; height: 15px;"></div>
+        </div>
+
+        <div class="data-panel">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span>Total Populasi</span>
+                    <span id="metric-total">0</span>
+                </div>
+                <div class="metric-card">
+                    <span>Rata-rata Umur</span>
+                    <span id="metric-avg">0</span>
+                </div>
+                <div class="metric-card">
+                    <span>Variasi Umur Unik</span>
+                    <span id="metric-unique">0</span>
+                </div>
+            </div>
+
+            <div style="flex-grow: 1; display: flex; flex-direction: column;">
+                <div class="list-header">
+                    <h3 style="font-size: 1rem; color: var(--text-secondary); text-transform: uppercase;">Registri Memori (Map Data)</h3>
+                    <button id="btn-sync" style="background:none; border:none; color: var(--accent-cyan); cursor:pointer; font-family:monospace;">[ SYNC_LOOP ]</button>
+                </div>
+                <div class="registry-list" id="registry-container" style="margin-top: 1.5rem;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const VaultEngine = (function() {
+            const demographicMap = new Map();
+            const uniqueAgeSet = new Set();
+            
+            demographicMap.set("Tio Gibran", 22);
+            demographicMap.set("Ada Lovelace", 36);
+            demographicMap.set("Alan Turing", 41);
+
+            const classifyGeneration = function(ageNum) {
+                let category = "";
+                switch(true) {
+                    case (ageNum < 15):
+                        category = "Gen Alpha";
+                        break;
+                    case (ageNum >= 15 && ageNum <= 28):
+                        category = "Gen Z";
+                        break;
+                    case (ageNum > 28 && ageNum <= 43):
+                        category = "Millennials";
+                        break;
+                    case (ageNum > 43 && ageNum <= 59):
+                        category = "Gen X";
+                        break;
+                    default:
+                        category = "Baby Boomers+";
+                }
+                return category;
+            };
+
+            return {
+                insertRecord: function(nameString, ageNumber) {
+                    let sanitizedName = nameString.trim();
+                    let parsedAge = parseInt(ageNumber);
+                    
+                    let isValid = (sanitizedName !== "" && !isNaN(parsedAge) && parsedAge > 0) ? true : false;
+                    
+                    if(isValid) {
+                        demographicMap.set(sanitizedName, parsedAge);
+                        return true;
+                    }
+                    return false;
+                },
+                extractData: function() {
+                    uniqueAgeSet.clear();
+                    let payloadData = [];
+                    let sumAge = 0;
+
+                    demographicMap.forEach(function(valueAge, keyName) {
+                        uniqueAgeSet.add(valueAge);
+                        sumAge += valueAge;
+                        
+                        let genClass = classifyGeneration(valueAge);
+                        
+                        payloadData.push({
+                            name: keyName,
+                            age: valueAge,
+                            generation: genClass
+                        });
+                    });
+
+                    let avg = demographicMap.size > 0 ? Math.round(sumAge / demographicMap.size) : 0;
+
+                    return {
+                        list: payloadData,
+                        totalNodes: demographicMap.size,
+                        uniqueAges: uniqueAgeSet.size,
+                        averageAge: avg
+                    };
+                }
+            };
+        })();
+
+        const inputName = document.getElementById('input-name');
+        const inputAge = document.getElementById('input-age');
+        const btnInject = document.getElementById('btn-inject');
+        const btnSync = document.getElementById('btn-sync');
+        const registryContainer = document.getElementById('registry-container');
+        const metricTotal = document.getElementById('metric-total');
+        const metricAvg = document.getElementById('metric-avg');
+        const metricUnique = document.getElementById('metric-unique');
+        const statusMsg = document.getElementById('status-msg');
+
+        const renderUI = function(engineData) {
+            metricTotal.textContent = engineData.totalNodes;
+            metricAvg.textContent = engineData.averageAge;
+            metricUnique.textContent = engineData.uniqueAges;
+
+            registryContainer.innerHTML = '';
+            
+            let currentList = engineData.list;
+            for(let i = 0; i < currentList.length; i++) {
+                let node = currentList[i];
+                let div = document.createElement('div');
+                div.className = 'person-card';
+                div.style.animationDelay = `${i * 0.1}s`;
+                
+                div.innerHTML = `
+                    <div class="person-info">
+                        <span class="person-name">${node.name}</span>
+                        <span class="person-gen">Klasifikasi: ${node.generation}</span>
+                    </div>
+                    <span class="person-age">${node.age}</span>
+                `;
+                registryContainer.appendChild(div);
+            }
+        };
+
+        const triggerSync = function() {
+            let processedData = VaultEngine.extractData();
+            renderUI(processedData);
+        };
+
+        btnInject.addEventListener('click', function() {
+            let rawName = inputName.value;
+            let rawAge = inputAge.value;
+            
+            let status = VaultEngine.insertRecord(rawName, rawAge);
+            
+            if(status) {
+                statusMsg.textContent = "Data terinjeksi ke dalam Map.";
+                statusMsg.style.color = "var(--accent-cyan)";
+                inputName.value = "";
+                inputAge.value = "";
+                triggerSync();
+            } else {
+                statusMsg.textContent = "Error: Sintaks Input Tidak Valid.";
+                statusMsg.style.color = "var(--danger)";
+            }
+            
+            setTimeout(function() { statusMsg.textContent = ""; }, 3000);
+        });
+
+        btnSync.addEventListener('click', triggerSync);
+
+        triggerSync();
+    </script>
+</body>
+</html>
